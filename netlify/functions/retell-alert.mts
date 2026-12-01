@@ -10,6 +10,12 @@
 //   ALERT_FROM      - e.g. "Riverside Rental Alerts <alerts@riversideautorental.com>"
 //   ALERT_TO        - comma-separated To list
 //   ALERT_CC        - comma-separated Cc list (optional)
+//
+// Text alerts (optional - skipped if QUO_API_KEY is not set):
+//   QUO_API_KEY     - Quo API key (secret). Sent as the raw Authorization header.
+//   SMS_FROM        - Quo number to text from, E.164 (default +17153961466)
+//   SMS_ALL         - comma-separated E.164 numbers texted for every call/chat
+//   SMS_URGENT      - comma-separated E.164 numbers texted only for urgent ones
 import type { Config, Context } from "@netlify/functions";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
@@ -77,6 +83,39 @@ function transcriptText(obj: any): string {
       .join("\n");
   }
   return "";
+}
+
+function smsBody(p: { urgent: boolean; source: string; name: string; callback: string; typeLabel: string; summary: string }): string {
+  const who = [p.name, p.callback].filter(Boolean).join(" ");
+  const head = `Riverside Rental${p.urgent ? " URGENT" : ""}: ${p.source}${who ? ` from ${who}` : ""}${p.typeLabel ? ` (${p.typeLabel})` : ""}.`;
+  const tail = " Details in email.";
+  const room = 320 - head.length - tail.length - 1;
+  let sum = p.summary.replace(/\s+/g, " ").trim();
+  if (sum.length > room) sum = sum.slice(0, Math.max(0, room - 3)).replace(/\s+\S*$/, "") + "...";
+  return [head, sum].filter(Boolean).join(" ") + tail;
+}
+
+async function sendTexts(numbers: string[], content: string): Promise<void> {
+  const key = Netlify.env.get("QUO_API_KEY");
+  if (!key || !numbers.length) return;
+  const from = Netlify.env.get("SMS_FROM") || "+17153961466";
+  // One message per recipient so each person gets a private 1:1 text, not a group thread.
+  await Promise.all(
+    numbers.map(async (to) => {
+      try {
+        const r = await fetch("https://api.quo.com/v1/messages", {
+          method: "POST",
+          headers: { Authorization: key, "Content-Type": "application/json" },
+          // setInboxStatus "done" keeps these staff alerts out of the open inbox.
+          body: JSON.stringify({ content, from, to: [to], setInboxStatus: "done" }),
+          signal: AbortSignal.timeout(6000),
+        });
+        if (!r.ok) console.error("retell-alert: Quo SMS error", to.slice(-4), r.status, await r.text());
+      } catch (e) {
+        console.error("retell-alert: Quo SMS failed", to.slice(-4), String(e));
+      }
+    }),
+  );
 }
 
 export default async (req: Request, context: Context) => {
@@ -185,6 +224,14 @@ ${transcript ? `<details open style="margin-top:14px"><summary style="cursor:poi
   if (!res.ok) {
     console.error("retell-alert: Resend error", res.status, await res.text());
     return new Response(null, { status: 502 });
+  }
+
+  // Text alerts. Skip calls where the customer never said anything (hang-ups).
+  // Errors are logged, never returned: a non-2xx would make Retell retry and
+  // re-send texts that already went out (Quo has no idempotency key).
+  if (!customerSaidNothing) {
+    const numbers = [...new Set([...list(Netlify.env.get("SMS_ALL")), ...(urgent ? list(Netlify.env.get("SMS_URGENT")) : [])])];
+    await sendTexts(numbers, smsBody({ urgent, source, name, callback, typeLabel, summary }));
   }
   return new Response(null, { status: 204 });
 };
