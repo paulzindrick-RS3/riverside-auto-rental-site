@@ -135,3 +135,16 @@
     Cache-Control = "public, max-age=3600"
     Vary = "Accept-Encoding"
     Link = "<https://fonts.googleapis.com>; rel=preconnect, <https://fonts.gstatic.com>; rel=preconnect; crossorigin, <https://www.googletagmanager.com>; rel=preconnect"
+
+# Dec 2, 2026: Amish-driver post taken down (IDAR agreement bans carrying passengers for pay). Send old links to the van page.
+[[redirects]]
+  from = "/blog/amish-community-van-rental-black-river-falls"
+  to = "/van-rental.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blog/amish-community-van-rental-black-river-falls.html"
+  to = "/van-rental.html"
+  status = 301
+  force = true
