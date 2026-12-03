@@ -86,9 +86,9 @@ function transcriptText(obj: any): string {
   return "";
 }
 
-function smsBody(p: { urgent: boolean; source: string; name: string; callback: string; typeLabel: string; summary: string }): string {
+function smsBody(p: { urgent: boolean; repeat: boolean; source: string; name: string; callback: string; typeLabel: string; summary: string }): string {
   const who = [p.name, p.callback].filter(Boolean).join(" ");
-  const head = `Riverside Rental${p.urgent ? " URGENT" : ""}: ${p.source}${who ? ` from ${who}` : ""}${p.typeLabel ? ` (${p.typeLabel})` : ""}.`;
+  const head = `Riverside Rental${p.urgent ? " URGENT" : ""}${p.repeat ? " 2ND CALL" : ""}: ${p.source}${who ? ` from ${who}` : ""}${p.typeLabel ? ` (${p.typeLabel})` : ""}.`;
   const tail = " Details in email.";
   const room = 320 - head.length - tail.length - 1;
   let sum = p.summary.replace(/\s+/g, " ").trim();
@@ -152,6 +152,8 @@ export default async (req: Request, context: Context) => {
     (isChat ? analysis.chat_summary : analysis.call_summary) || analysis.summary || "";
 
   const urgent = isYes(data.urgent) || /emergency/i.test(String(data.call_type ?? ""));
+  // Repeat caller: said they called or chatted earlier (Ann flags it; Dec 3, 2026). Call them back first.
+  const repeat = isYes(data.repeat_caller);
   const name = String(data.caller_name || data.name || "").trim();
   const callback = formatPhone(String(data.callback_number || "")) || (!isChat ? formatPhone(obj.from_number) : "");
   const source = isChat ? "Website chat" : "Phone call";
@@ -161,6 +163,7 @@ export default async (req: Request, context: Context) => {
 
   const subjectParts = [
     urgent ? "URGENT" : "",
+    repeat ? "2ND CALL" : "",
     source,
     name || (callback ? callback : "Unknown"),
     typeLabel || (customerSaidNothing ? "Hang-up" : ""),
@@ -170,13 +173,14 @@ export default async (req: Request, context: Context) => {
   const when = centralTime(obj.end_timestamp || obj.start_timestamp);
   const rows: [string, string][] = [];
   if (urgent) rows.push(["Priority", "URGENT - call back right away"]);
+  if (repeat) rows.push(["Repeat caller", "Contacted us earlier and is still waiting - call back first"]);
   rows.push(["Source", source]);
   if (when) rows.push(["When", when]);
   if (name) rows.push(["Name", name]);
   if (callback) rows.push(["Callback number", callback]);
   if (!isChat && obj.from_number) rows.push(["Caller ID", formatPhone(obj.from_number)]);
   for (const [k, v] of Object.entries(data)) {
-    if (["caller_name", "name", "callback_number", "urgent"].includes(k)) continue;
+    if (["caller_name", "name", "callback_number", "urgent", "repeat_caller"].includes(k)) continue;
     if (v === null || v === undefined || String(v).trim() === "") continue;
     rows.push([prettyKey(k), k === "call_type" ? prettyKey(String(v)) : typeof v === "boolean" ? (v ? "Yes" : "No") : String(v)]);
   }
@@ -184,6 +188,7 @@ export default async (req: Request, context: Context) => {
 
   const html = `<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:16px;color:#1d2433;line-height:1.45">
 ${urgent ? `<p style="background:#b42318;color:#fff;padding:10px 14px;border-radius:6px;font-weight:bold;margin:0 0 14px">URGENT - please call back right away</p>` : ""}
+${repeat ? `<p style="background:#b54708;color:#fff;padding:10px 14px;border-radius:6px;font-weight:bold;margin:0 0 14px">2ND CALL - this customer contacted us earlier and is still waiting. Call them back first.</p>` : ""}
 <h2 style="color:#304B78;margin:0 0 10px">${esc(source)}${name ? ` from ${esc(name)}` : ""}</h2>
 ${summary ? `<p style="margin:0 0 14px"><strong>Summary:</strong> ${esc(summary)}</p>` : ""}
 <table cellpadding="6" style="border-collapse:collapse;font-size:15px">
@@ -195,6 +200,7 @@ ${transcript ? `<details open style="margin-top:14px"><summary style="cursor:poi
 
   const text = [
     urgent ? "URGENT - please call back right away\n" : "",
+    repeat ? "2ND CALL - this customer contacted us earlier and is still waiting. Call them back first.\n" : "",
     `${source}${name ? ` from ${name}` : ""}`,
     summary ? `\nSummary: ${summary}\n` : "",
     ...rows.map(([k, v]) => `${k}: ${v}`),
@@ -232,7 +238,7 @@ ${transcript ? `<details open style="margin-top:14px"><summary style="cursor:poi
   // re-send texts that already went out (Quo has no idempotency key).
   if (!customerSaidNothing) {
     const numbers = [...new Set([...list(Netlify.env.get("SMS_ALL")), ...(urgent ? list(Netlify.env.get("SMS_URGENT")) : [])])];
-    await sendTexts(numbers, smsBody({ urgent, source, name, callback, typeLabel, summary }));
+    await sendTexts(numbers, smsBody({ urgent, repeat, source, name, callback, typeLabel, summary }));
   }
   return new Response(null, { status: 204 });
 };
