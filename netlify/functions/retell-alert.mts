@@ -15,6 +15,7 @@
 //   QUO_API_KEY     - Quo API key (secret). Sent as the raw Authorization header.
 //   SMS_FROM        - Quo number to text from, E.164 (default +17153961466)
 //   SMS_ALL         - comma-separated E.164 numbers texted for every call/chat
+//                     (unset since Dec 3, 2026 - Tas no longer gets texts; urgent-only to Mike)
 //   SMS_URGENT      - comma-separated E.164 numbers texted only for urgent ones
 import type { Config, Context } from "@netlify/functions";
 import { createHmac, timingSafeEqual } from "node:crypto";
