@@ -12,13 +12,18 @@
 <meta property="og:title" content="Car Rental Black River Falls WI | Riverside Auto Rental">
 <meta property="og:description" content="Family-owned car rental serving Black River Falls since 1983. Cars, minivans, and a 15-passenger van. Daily, weekly, long-term & insurance replacement rentals.">
 <meta property="og:url" content="https://riversideautorental.com/">
-<meta property="og:image" content="https://riversideautorental.com/images/logo.png">
+<meta property="og:image" content="https://riversideautorental.com/images/15-passenger-van-minivan-rental-black-river-falls-wi.jpg">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="887">
+<meta property="og:image:alt" content="15-passenger van and minivan for rent at Riverside Auto Rental in Black River Falls, WI">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Riverside Auto Rental">
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Car Rental Black River Falls WI | Riverside Auto Rental">
 <meta name="twitter:description" content="Family-owned car rental serving Black River Falls since 1983. Cars, minivans, and a 15-passenger van.">
+<meta name="twitter:image" content="https://riversideautorental.com/images/15-passenger-van-minivan-rental-black-river-falls-wi.jpg">
+<meta name="twitter:image:alt" content="15-passenger van and minivan for rent at Riverside Auto Rental in Black River Falls, WI">
 <!-- Geo Tags -->
 <meta name="geo.region" content="US-WI">
 <meta name="geo.placename" content="Black River Falls">
@@ -28,9 +33,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.googletagmanager.com">
-<!-- Performance: Preload hero image -->
-<link rel="preload" as="image" href="images/rent-me-plate.png">
+<!-- Performance: Preload hero image (the fleet photo is the LCP element) -->
+<link rel="preload" as="image" type="image/webp" imagesrcset="images/15-passenger-van-minivan-rental-black-river-falls-wi-768.webp 768w, images/15-passenger-van-minivan-rental-black-river-falls-wi-1280.webp 1280w, images/15-passenger-van-minivan-rental-black-river-falls-wi-1920.webp 1920w" imagesizes="(min-width: 1025px) 620px, (min-width: 769px) calc(100vw - 48px), 100vw" fetchpriority="high">
 <link rel="stylesheet" href="styles.css">
+<!-- Homepage hero photo. Inline, not in styles.css: styles.css is cached for 30 days with no version in its name,
+     so a change there could reach returning visitors weeks late. The photo is never cropped: the RENT ME 1 plate
+     (bottom-left) and the van must stay visible at every width, so no cover or background-image. -->
+<style>
+.hero--photo{padding:64px 0 72px}
+.hero--photo .hero__grid{grid-template-columns:.9fr 1.1fr;gap:48px}
+.hero__photo{margin:0}
+.hero__photo img{width:100%;height:auto;border-radius:var(--radius-lg);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+@media (max-width:1024px){
+  .hero--photo{padding:40px 0 56px}
+  .hero--photo .hero__grid{grid-template-columns:1fr;gap:32px}
+  .hero__photo{order:-1}
+}
+@media (max-width:768px){
+  .hero--photo{padding:0 0 48px;background:var(--navy)}
+  .hero--photo::before,.hero--photo::after{display:none}
+  .hero__photo{margin:0 -24px}
+  .hero__photo img{border-radius:0;box-shadow:none}
+  .hero--photo .hero__grid{gap:28px}
+}
+</style>
 <link rel="icon" type="image/png" sizes="92x92" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/favicon.png">
 <!-- JSON-LD: AutoRental (Local Business) -->
@@ -46,7 +72,7 @@
 "email": "contact@riversideautorental.com",
 "foundingDate": "1983",
 "priceRange": "$$",
-"image": "https://riversideautorental.com/images/logo.png",
+"image": ["https://riversideautorental.com/images/logo.png", "https://riversideautorental.com/images/15-passenger-van-minivan-rental-black-river-falls-wi-1920.webp"],
 "logo": "https://riversideautorental.com/images/logo.png",
 "address": {
 "@type": "PostalAddress",
@@ -301,7 +327,7 @@
 </div>
 </header>
 <!-- ========== HERO ========== -->
-<section class="hero">
+<section class="hero hero--photo">
 <div class="container hero__content">
 <div class="hero__grid">
 <div>
@@ -316,9 +342,12 @@ Call to Reserve
 <a href="/fleet" class="btn btn--white">Browse Fleet &amp; Rates</a>
 </div>
 </div>
-<div class="hero__plate">
-<img src="images/rent-me-plate.png" alt="Wisconsin RENT ME 1 vanity license plate – Riverside Auto Rental" width="384" height="197" fetchpriority="high">
-</div>
+<figure class="hero__photo">
+<picture>
+<source type="image/webp" srcset="images/15-passenger-van-minivan-rental-black-river-falls-wi-768.webp 768w, images/15-passenger-van-minivan-rental-black-river-falls-wi-1280.webp 1280w, images/15-passenger-van-minivan-rental-black-river-falls-wi-1920.webp 1920w" sizes="(min-width: 1025px) 620px, (min-width: 769px) calc(100vw - 48px), 100vw">
+<img src="images/15-passenger-van-minivan-rental-black-river-falls-wi.jpg" alt="15-passenger van and minivan for rent at Riverside Auto Rental in Black River Falls, WI" width="1920" height="887" fetchpriority="high">
+</picture>
+</figure>
 </div>
 </div>
 </section>
