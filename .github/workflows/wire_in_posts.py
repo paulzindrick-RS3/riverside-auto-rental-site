@@ -91,7 +91,7 @@ def render_latest_guides(items):
     lines = ['<ul style="max-width:720px;margin:0 auto;list-style:none;padding:0;">']
     for href, title, label in items:
         date_html = (
-            f' <span style="color:var(--text-light);">&mdash; {label}</span>' if label else ""
+            f' <span style="color:var(--text-light);">- {label}</span>' if label else ""
         )
         lines.append(
             f'<li style="margin-bottom:16px;"><a href="{href}" '
@@ -268,7 +268,7 @@ def main():
                 if i == -1:
                     warn("llms: '## Live Blog Posts' section not found; NOT updated")
                 else:
-                    line = f"- {url} — {html.unescape(h1)} ({datestr})\n"
+                    line = f"- {url} - {html.unescape(h1)} ({datestr})\n"
                     j = i + len(marker)
                     s = s[:j] + line + s[j:]
                     open(p, "w", encoding="utf-8").write(s)
