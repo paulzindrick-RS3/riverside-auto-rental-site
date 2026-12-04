@@ -132,7 +132,7 @@ def build_fixture(repo):
     write(
         repo / "llms.txt",
         "# Fixture\n\n## Live Blog Posts\n\n"
-        f"- {SITE}/blog/old-post.html — Old Post (October 17, 2026)\n",
+        f"- {SITE}/blog/old-post.html - Old Post (October 17, 2026)\n",
     )
     dates = {
         f"{SITE}/": "2026-10-17",
