@@ -52,8 +52,8 @@ Full local-vs-chain comparison: https://riversideautorental.com/rent-local
 
 ## Hours
 
-- Monday-Friday: 8:00 AM-5:00 PM
-- Saturday: 8:00 AM-noon
+- Monday-Friday: 8:00 AM-5:00 PM CT
+- Saturday: 8:00 AM-noon CT
 - Sunday: Closed
 - After-hours drop-off returns are available
 
