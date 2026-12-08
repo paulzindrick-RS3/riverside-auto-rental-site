@@ -51,41 +51,49 @@
       { "@type": "City", "name": "Melrose, WI" },
       { "@type": "City", "name": "Neillsville, WI" }
     ],
-    "offers": {
-      "@type": "Offer",
-      "itemOffered": {
-        "@type": "Service",
-        "name": "Intermediate car rental",
-        "description": "A 5-passenger automatic intermediate car."
-      },
-      "priceSpecification": [
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Intermediate car rental rates",
+      "itemListElement": [
         {
-          "@type": "UnitPriceSpecification",
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Intermediate car rental",
+            "description": "A 5-passenger automatic intermediate car."
+          },
           "price": "55",
           "priceCurrency": "USD",
-          "unitText": "DAY",
-          "description": "Local renters: residents of Black River Falls and Jackson County, WI; unlimited miles"
-        },
-        {
-          "@type": "UnitPriceSpecification",
-          "price": "330",
-          "priceCurrency": "USD",
-          "unitText": "WEEK",
-          "description": "Local renters: residents of Black River Falls and Jackson County, WI; unlimited miles"
-        },
-        {
-          "@type": "UnitPriceSpecification",
-          "price": "80",
-          "priceCurrency": "USD",
-          "unitText": "DAY",
-          "description": "Non-local renters; plus a per-mile charge"
-        },
-        {
-          "@type": "UnitPriceSpecification",
-          "price": "450",
-          "priceCurrency": "USD",
-          "unitText": "WEEK",
-          "description": "Non-local renters; plus a per-mile charge"
+          "priceSpecification": [
+            {
+              "@type": "UnitPriceSpecification",
+              "price": "55",
+              "priceCurrency": "USD",
+              "unitCode": "DAY",
+              "description": "Local renters: residents of Black River Falls and Jackson County, WI; unlimited miles"
+            },
+            {
+              "@type": "UnitPriceSpecification",
+              "price": "330",
+              "priceCurrency": "USD",
+              "unitCode": "WEE",
+              "description": "Local renters: residents of Black River Falls and Jackson County, WI; unlimited miles"
+            },
+            {
+              "@type": "UnitPriceSpecification",
+              "price": "80",
+              "priceCurrency": "USD",
+              "unitCode": "DAY",
+              "description": "Non-local renters; plus a per-mile charge"
+            },
+            {
+              "@type": "UnitPriceSpecification",
+              "price": "450",
+              "priceCurrency": "USD",
+              "unitCode": "WEE",
+              "description": "Non-local renters; plus a per-mile charge"
+            }
+          ]
         }
       ]
     }

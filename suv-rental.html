@@ -84,22 +84,26 @@
       { "@type": "City", "name": "Sparta, WI" },
       { "@type": "City", "name": "Neillsville, WI" }
     ],
-    "makesOffer": [
-      {
-        "@type": "Offer",
-        "itemOffered": { "@type": "Service", "name": "Ford Edge SUV rental" },
-        "priceCurrency": "USD",
-        "price": "80",
-        "priceSpecification": { "@type": "UnitPriceSpecification", "price": "80", "priceCurrency": "USD", "unitText": "per day, from" }
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": { "@type": "Service", "name": "All-wheel-drive Subaru Outback rental" },
-        "priceCurrency": "USD",
-        "price": "80",
-        "priceSpecification": { "@type": "UnitPriceSpecification", "price": "80", "priceCurrency": "USD", "unitText": "per day, from" }
-      }
-    ]
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "SUV and AWD rental rates",
+      "itemListElement": [
+        {
+          "@type": "Offer",
+          "itemOffered": { "@type": "Service", "name": "Ford Edge SUV rental" },
+          "price": "80",
+          "priceCurrency": "USD",
+          "priceSpecification": { "@type": "UnitPriceSpecification", "price": "80", "priceCurrency": "USD", "unitCode": "DAY" }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": { "@type": "Service", "name": "All-wheel-drive Subaru Outback rental" },
+          "price": "80",
+          "priceCurrency": "USD",
+          "priceSpecification": { "@type": "UnitPriceSpecification", "price": "80", "priceCurrency": "USD", "unitCode": "DAY" }
+        }
+      ]
+    }
   }
   </script>
 

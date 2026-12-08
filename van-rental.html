@@ -53,52 +53,60 @@
       { "@type": "City", "name": "Melrose, WI" },
       { "@type": "City", "name": "Neillsville, WI" }
     ],
-    "offers": [
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "15-passenger van rental",
-          "description": "Automatic transmission. Seats 15."
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Van and minivan rental rates",
+      "itemListElement": [
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "15-passenger van rental",
+            "description": "Automatic transmission. Seats 15."
+          },
+          "price": "135",
+          "priceCurrency": "USD",
+          "priceSpecification": [
+            {
+              "@type": "UnitPriceSpecification",
+              "price": "135",
+              "priceCurrency": "USD",
+              "unitCode": "DAY",
+              "description": "plus $0.10 per mile"
+            },
+            {
+              "@type": "UnitPriceSpecification",
+              "price": "750",
+              "priceCurrency": "USD",
+              "unitCode": "WEE",
+              "description": "Local renters: residents of Black River Falls and Jackson County, WI; unlimited miles"
+            }
+          ]
         },
-        "priceSpecification": [
-          {
-            "@type": "UnitPriceSpecification",
-            "price": "135",
-            "priceCurrency": "USD",
-            "unitText": "DAY",
-            "description": "plus $0.10 per mile"
-          },
-          {
-            "@type": "UnitPriceSpecification",
-            "price": "750",
-            "priceCurrency": "USD",
-            "unitText": "WEEK",
-            "description": "Local renters: residents of Black River Falls and Jackson County, WI; unlimited miles"
-          }
-        ]
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": { "@type": "Service", "name": "7-passenger minivan rental" },
-        "priceSpecification": [
-          {
-            "@type": "UnitPriceSpecification",
-            "price": "80",
-            "priceCurrency": "USD",
-            "unitText": "DAY",
-            "description": "plus $0.10 per mile"
-          },
-          {
-            "@type": "UnitPriceSpecification",
-            "price": "450",
-            "priceCurrency": "USD",
-            "unitText": "WEEK",
-            "description": "Local renters: residents of Black River Falls and Jackson County, WI; unlimited miles"
-          }
-        ]
-      }
-    ]
+        {
+          "@type": "Offer",
+          "itemOffered": { "@type": "Service", "name": "7-passenger minivan rental" },
+          "price": "80",
+          "priceCurrency": "USD",
+          "priceSpecification": [
+            {
+              "@type": "UnitPriceSpecification",
+              "price": "80",
+              "priceCurrency": "USD",
+              "unitCode": "DAY",
+              "description": "plus $0.10 per mile"
+            },
+            {
+              "@type": "UnitPriceSpecification",
+              "price": "450",
+              "priceCurrency": "USD",
+              "unitCode": "WEE",
+              "description": "Local renters: residents of Black River Falls and Jackson County, WI; unlimited miles"
+            }
+          ]
+        }
+      ]
+    }
   }
   </script>
 

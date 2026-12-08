@@ -20,3 +20,5 @@ jobs:
         run: python3 scripts/check_site.py
       - name: Scheduled publish does not restamp unchanged lastmods
         run: python3 scripts/test_publish_lastmod.py
+      - name: JSON-LD offers are not invalid product snippets
+        run: python3 scripts/test_jsonld_offers.py
