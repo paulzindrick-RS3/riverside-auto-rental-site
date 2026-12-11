@@ -28,6 +28,20 @@ More rules in the same block polish the open chat:
   into that empty bubble (only while it is empty, only the first one).
 - The open-chat collapse button: navy arrow on computers; hidden on phones,
   where it sat on top of the Send button (the header X closes the chat).
+
+Google Analytics (GA4) events ride along in the same block, so every page
+with the chat (and every newly published post) sends them. They use the
+gtag already on the page and do nothing if it is missing:
+- phone_tap: a tap or click on any phone (tel:) link, with link_location
+  (call_banner, header, footer or page_body) and the link's text.
+- chat_open: the chat window opens (counted when Retell shows it, so a
+  click that fails to open the chat is not counted).
+- chat_start: the visitor sends their first message (Send button, Enter or
+  the chat form's submit).
+  Counted once per conversation; "Start a new conversation" counts again.
+The chat hooks rely on Retell's class names (_windowOpen_, _sendButton_,
+_primaryAction_). If Retell renames them, the chat events stop
+and nothing else breaks; phone_tap does not depend on Retell at all.
 """
 import re
 
@@ -52,6 +66,17 @@ SNIPPET = """<!-- rar-retell-chat -->
   defer
 ></script>
 <script>
+function rarEvent(name, params) {
+  if (typeof window.gtag === "function") window.gtag("event", name, params);
+}
+document.addEventListener("click", function (e) {
+  var a = e.target && e.target.closest && e.target.closest('a[href^="tel:"]');
+  if (!a) return;
+  var where = a.closest(".call-banner") ? "call_banner"
+    : a.closest("header, .header, nav") ? "header"
+    : a.closest("footer, .footer") ? "footer" : "page_body";
+  rarEvent("phone_tap", { link_location: where, link_text: (a.textContent || "").trim().slice(0, 100) });
+}, true);
 (function () {
   var tries = 0;
   var timer = setInterval(function () {
@@ -77,6 +102,34 @@ SNIPPET = """<!-- rar-retell-chat -->
         '[class*="_messages_"]>[class*="_agentGroup_"]:first-child [class*="_agent_"]:empty::before{display:block;white-space:normal;' +
         'content:"Hi! I’m Ann, Riverside’s automated assistant. I can quote rates, explain what you need to rent, or take a rental request for the team. What can I help with?"}';
       shadow.appendChild(style);
+    }
+    if (shadow && !shadow.rarTracked) {
+      shadow.rarTracked = true;
+      var started = false;
+      var chatStart = function () {
+        if (started) return;
+        started = true;
+        rarEvent("chat_start", {});
+      };
+      shadow.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest && e.target.closest("button");
+        var c = b ? String(b.className) : "";
+        if (c.indexOf("_sendButton_") > -1) chatStart();
+        else if (c.indexOf("_primaryAction_") > -1) started = false;
+      }, true);
+      shadow.addEventListener("submit", chatStart, true);
+      var wasOpen = false;
+      new MutationObserver(function () {
+        var open = !!shadow.querySelector('[class*="_windowOpen_"]');
+        if (open && !wasOpen) rarEvent("chat_open", {});
+        wasOpen = open;
+      }).observe(shadow, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+      shadow.addEventListener("keydown", function (e) {
+        var t = e.target;
+        if (e.key !== "Enter" || e.shiftKey || e.isComposing || !t) return;
+        var text = t.isContentEditable ? t.textContent : t.value;
+        if ((t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable) && String(text || "").trim()) chatStart();
+      }, true);
     }
     if (shadow || ++tries > 80) clearInterval(timer);
   }, 250);
