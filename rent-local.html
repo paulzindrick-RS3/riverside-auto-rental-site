@@ -235,11 +235,16 @@ document.addEventListener("click", function (e) {
       shadow.addEventListener("click", function (e) {
         var b = e.target && e.target.closest && e.target.closest("button");
         var c = b ? String(b.className) : "";
-        if (c.indexOf("_fabChat_") > -1 && c.indexOf("_fabOpen_") < 0) rarEvent("chat_open", {});
-        else if (c.indexOf("_sendButton_") > -1) chatStart();
+        if (c.indexOf("_sendButton_") > -1) chatStart();
         else if (c.indexOf("_primaryAction_") > -1) started = false;
       }, true);
       shadow.addEventListener("submit", chatStart, true);
+      var wasOpen = false;
+      new MutationObserver(function () {
+        var open = !!shadow.querySelector('[class*="_windowOpen_"]');
+        if (open && !wasOpen) rarEvent("chat_open", {});
+        wasOpen = open;
+      }).observe(shadow, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
       shadow.addEventListener("keydown", function (e) {
         var t = e.target;
         if (e.key !== "Enter" || e.shiftKey || e.isComposing || !t) return;

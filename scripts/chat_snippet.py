@@ -34,12 +34,13 @@ with the chat (and every newly published post) sends them. They use the
 gtag already on the page and do nothing if it is missing:
 - phone_tap: a tap or click on any phone (tel:) link, with link_location
   (call_banner, header, footer or page_body) and the link's text.
-- chat_open: the "Rental Help" button opens the chat.
+- chat_open: the chat window opens (counted when Retell shows it, so a
+  click that fails to open the chat is not counted).
 - chat_start: the visitor sends their first message (Send button, Enter or
   the chat form's submit).
   Counted once per conversation; "Start a new conversation" counts again.
-The chat hooks rely on Retell's class names (_fabChat_, _fabOpen_,
-_sendButton_, _primaryAction_). If Retell renames them, the chat events stop
+The chat hooks rely on Retell's class names (_windowOpen_, _sendButton_,
+_primaryAction_). If Retell renames them, the chat events stop
 and nothing else breaks; phone_tap does not depend on Retell at all.
 """
 import re
@@ -113,11 +114,16 @@ document.addEventListener("click", function (e) {
       shadow.addEventListener("click", function (e) {
         var b = e.target && e.target.closest && e.target.closest("button");
         var c = b ? String(b.className) : "";
-        if (c.indexOf("_fabChat_") > -1 && c.indexOf("_fabOpen_") < 0) rarEvent("chat_open", {});
-        else if (c.indexOf("_sendButton_") > -1) chatStart();
+        if (c.indexOf("_sendButton_") > -1) chatStart();
         else if (c.indexOf("_primaryAction_") > -1) started = false;
       }, true);
       shadow.addEventListener("submit", chatStart, true);
+      var wasOpen = false;
+      new MutationObserver(function () {
+        var open = !!shadow.querySelector('[class*="_windowOpen_"]');
+        if (open && !wasOpen) rarEvent("chat_open", {});
+        wasOpen = open;
+      }).observe(shadow, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
       shadow.addEventListener("keydown", function (e) {
         var t = e.target;
         if (e.key !== "Enter" || e.shiftKey || e.isComposing || !t) return;
