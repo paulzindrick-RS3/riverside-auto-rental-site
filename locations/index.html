@@ -138,6 +138,17 @@
   defer
 ></script>
 <script>
+function rarEvent(name, params) {
+  if (typeof window.gtag === "function") window.gtag("event", name, params);
+}
+document.addEventListener("click", function (e) {
+  var a = e.target && e.target.closest && e.target.closest('a[href^="tel:"]');
+  if (!a) return;
+  var where = a.closest(".call-banner") ? "call_banner"
+    : a.closest("header, .header, nav") ? "header"
+    : a.closest("footer, .footer") ? "footer" : "page_body";
+  rarEvent("phone_tap", { link_location: where, link_text: (a.textContent || "").trim().slice(0, 100) });
+}, true);
 (function () {
   var tries = 0;
   var timer = setInterval(function () {
@@ -163,6 +174,29 @@
         '[class*="_messages_"]>[class*="_agentGroup_"]:first-child [class*="_agent_"]:empty::before{display:block;white-space:normal;' +
         'content:"Hi! I’m Ann, Riverside’s automated assistant. I can quote rates, explain what you need to rent, or take a rental request for the team. What can I help with?"}';
       shadow.appendChild(style);
+    }
+    if (shadow && !shadow.rarTracked) {
+      shadow.rarTracked = true;
+      var started = false;
+      var chatStart = function () {
+        if (started) return;
+        started = true;
+        rarEvent("chat_start", {});
+      };
+      shadow.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest && e.target.closest("button");
+        var c = b ? String(b.className) : "";
+        if (c.indexOf("_fabChat_") > -1 && c.indexOf("_fabOpen_") < 0) rarEvent("chat_open", {});
+        else if (c.indexOf("_sendButton_") > -1) chatStart();
+        else if (c.indexOf("_primaryAction_") > -1) started = false;
+      }, true);
+      shadow.addEventListener("submit", chatStart, true);
+      shadow.addEventListener("keydown", function (e) {
+        var t = e.target;
+        if (e.key !== "Enter" || e.shiftKey || e.isComposing || !t) return;
+        var text = t.isContentEditable ? t.textContent : t.value;
+        if ((t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.isContentEditable) && String(text || "").trim()) chatStart();
+      }, true);
     }
     if (shadow || ++tries > 80) clearInterval(timer);
   }, 250);
