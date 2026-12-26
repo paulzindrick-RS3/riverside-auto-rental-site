@@ -17,6 +17,9 @@
 //   SMS_ALL         - comma-separated E.164 numbers texted for every call/chat
 //                     (unset since Dec 3, 2026 - Tas no longer gets texts; urgent-only to Mike)
 //   SMS_URGENT      - comma-separated E.164 numbers texted only for urgent ones
+//   SMS_CALLBACK    - comma-separated E.164 numbers texted for every phone call that
+//                     needs a call back: not hang-ups, not calls Ann already
+//                     transferred to a person, and not website chats
 import type { Config, Context } from "@netlify/functions";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
@@ -233,11 +236,19 @@ ${transcript ? `<details open style="margin-top:14px"><summary style="cursor:poi
     return new Response(null, { status: 502 });
   }
 
+  // Ann ends a call with "call_transfer" only when it was handed to a person. When nobody
+  // picks up she takes a message instead, so that call still counts as needing a call back.
+  const needsCallback = !isChat && obj.disconnection_reason !== "call_transfer";
+
   // Text alerts. Skip calls where the customer never said anything (hang-ups).
   // Errors are logged, never returned: a non-2xx would make Retell retry and
   // re-send texts that already went out (Quo has no idempotency key).
   if (!customerSaidNothing) {
-    const numbers = [...new Set([...list(Netlify.env.get("SMS_ALL")), ...(urgent ? list(Netlify.env.get("SMS_URGENT")) : [])])];
+    const numbers = [...new Set([
+      ...list(Netlify.env.get("SMS_ALL")),
+      ...(urgent ? list(Netlify.env.get("SMS_URGENT")) : []),
+      ...(needsCallback ? list(Netlify.env.get("SMS_CALLBACK")) : []),
+    ])];
     await sendTexts(numbers, smsBody({ urgent, repeat, source, name, callback, typeLabel, summary }));
   }
   return new Response(null, { status: 204 });
