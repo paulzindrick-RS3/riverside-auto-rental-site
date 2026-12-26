@@ -17,6 +17,9 @@
 //   SMS_ALL         - comma-separated E.164 numbers texted for every call/chat
 //                     (unset since Dec 3, 2026 - Tas no longer gets texts; urgent-only to Mike)
 //   SMS_URGENT      - comma-separated E.164 numbers texted only for urgent ones
+//   SMS_CALLBACK    - comma-separated E.164 numbers texted for phone calls where the
+//                     caller has a request for the team (see hasRequest): not hang-ups,
+//                     questions Ann answered, calls transferred to a person, or chats
 import type { Config, Context } from "@netlify/functions";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
@@ -86,14 +89,27 @@ function transcriptText(obj: any): string {
   return "";
 }
 
+// Call types that always leave the team something to do. "question" and "other" are not here:
+// those count only when Ann told the caller that someone will call.
+const REQUEST_TYPES = new Set(["rental_request", "existing_reservation", "current_rental", "sales_or_service", "emergency"]);
+const CALLBACK_PROMISE =
+  /(?:\bwill|['\u2019]ll)\s+(?:\w+\s+){0,2}?(?:call(?:ing)?\b(?!\s+(?:us|your|the)\b)|give you a (?:quick )?call\b|get back to you\b|reach out\b)/i;
+
+// Does the caller want something from the team? A call with no type counts, so a gap in
+// Retell's analysis never hides a customer.
+function hasRequest(callType: unknown, transcript: string): boolean {
+  const type = String(callType ?? "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+  if (!type || REQUEST_TYPES.has(type)) return true;
+  return transcript.split("\n").some((line) => /^Agent:/.test(line) && CALLBACK_PROMISE.test(line));
+}
+
 function smsBody(p: { urgent: boolean; repeat: boolean; source: string; name: string; callback: string; typeLabel: string; summary: string }): string {
   const who = [p.name, p.callback].filter(Boolean).join(" ");
   const head = `Riverside Rental${p.urgent ? " URGENT" : ""}${p.repeat ? " 2ND CALL" : ""}: ${p.source}${who ? ` from ${who}` : ""}${p.typeLabel ? ` (${p.typeLabel})` : ""}.`;
-  const tail = " Details in email.";
-  const room = 320 - head.length - tail.length - 1;
+  const room = 320 - head.length - 1;
   let sum = p.summary.replace(/\s+/g, " ").trim();
   if (sum.length > room) sum = sum.slice(0, Math.max(0, room - 3)).replace(/\s+\S*$/, "") + "...";
-  return [head, sum].filter(Boolean).join(" ") + tail;
+  return [head, sum].filter(Boolean).join(" ");
 }
 
 async function sendTexts(numbers: string[], content: string): Promise<void> {
@@ -233,11 +249,22 @@ ${transcript ? `<details open style="margin-top:14px"><summary style="cursor:poi
     return new Response(null, { status: 502 });
   }
 
+  // Ann ends a call with "call_transfer" only when it was handed to a person. When nobody
+  // picks up she takes a message instead, so that call still counts as needing a call back.
+  const needsCallback =
+    !isChat &&
+    obj.disconnection_reason !== "call_transfer" &&
+    (urgent || repeat || hasRequest(data.call_type, transcript));
+
   // Text alerts. Skip calls where the customer never said anything (hang-ups).
   // Errors are logged, never returned: a non-2xx would make Retell retry and
   // re-send texts that already went out (Quo has no idempotency key).
   if (!customerSaidNothing) {
-    const numbers = [...new Set([...list(Netlify.env.get("SMS_ALL")), ...(urgent ? list(Netlify.env.get("SMS_URGENT")) : [])])];
+    const numbers = [...new Set([
+      ...list(Netlify.env.get("SMS_ALL")),
+      ...(urgent ? list(Netlify.env.get("SMS_URGENT")) : []),
+      ...(needsCallback ? list(Netlify.env.get("SMS_CALLBACK")) : []),
+    ])];
     await sendTexts(numbers, smsBody({ urgent, repeat, source, name, callback, typeLabel, summary }));
   }
   return new Response(null, { status: 204 });
