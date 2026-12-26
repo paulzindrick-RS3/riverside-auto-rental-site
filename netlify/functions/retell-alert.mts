@@ -106,11 +106,10 @@ function hasRequest(callType: unknown, transcript: string): boolean {
 function smsBody(p: { urgent: boolean; repeat: boolean; source: string; name: string; callback: string; typeLabel: string; summary: string }): string {
   const who = [p.name, p.callback].filter(Boolean).join(" ");
   const head = `Riverside Rental${p.urgent ? " URGENT" : ""}${p.repeat ? " 2ND CALL" : ""}: ${p.source}${who ? ` from ${who}` : ""}${p.typeLabel ? ` (${p.typeLabel})` : ""}.`;
-  const tail = " Details in email.";
-  const room = 320 - head.length - tail.length - 1;
+  const room = 320 - head.length - 1;
   let sum = p.summary.replace(/\s+/g, " ").trim();
   if (sum.length > room) sum = sum.slice(0, Math.max(0, room - 3)).replace(/\s+\S*$/, "") + "...";
-  return [head, sum].filter(Boolean).join(" ") + tail;
+  return [head, sum].filter(Boolean).join(" ");
 }
 
 async function sendTexts(numbers: string[], content: string): Promise<void> {
